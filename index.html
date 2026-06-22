@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f1e8" />
+    <title>筑算 · 装修预算管家</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">MY RENOVATION</p>
+        <h1>筑算</h1>
+      </div>
+      <button class="icon-button" id="resetButton" aria-label="重置全部数据" title="重置全部数据">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 4v6h6M20 20v-6h-6M5.1 15a8 8 0 0 0 13.2 2M18.9 9A8 8 0 0 0 5.7 7" />
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero-card">
+        <div class="hero-head">
+          <div>
+            <p class="muted">预算总额</p>
+            <button class="budget-display" id="editBudgetButton">
+              <span id="budgetDisplay">¥ 0</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16.5 3.5 4 4L8 20H4v-4L16.5 3.5Z" /></svg>
+            </button>
+          </div>
+          <div class="status-pill" id="statusPill">待设置</div>
+        </div>
+
+        <div class="progress-track" aria-label="预算使用进度">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-meta">
+          <span>已使用 <strong id="usedPercent">0%</strong></span>
+          <span id="progressHint">先设置预算，再开始记账</span>
+        </div>
+
+        <div class="summary-grid">
+          <div>
+            <p>当前花费</p>
+            <strong id="totalSpent">¥ 0</strong>
+          </div>
+          <div>
+            <p id="differenceLabel">剩余预算</p>
+            <strong id="differenceValue">¥ 0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-heading">
+        <div>
+          <p class="eyebrow">COST BREAKDOWN</p>
+          <h2>项目明细</h2>
+        </div>
+        <button class="text-button" id="addCategoryButton">
+          <span>＋</span> 新建分类
+        </button>
+      </section>
+
+      <div id="categoryList" class="category-list"></div>
+
+      <section class="tip-card">
+        <span class="tip-icon">i</span>
+        <div>
+          <strong>留一点呼吸空间</strong>
+          <p>建议预留总预算的 10%–15% 作为不可预见费，应对增项和临时调整。</p>
+        </div>
+      </section>
+    </main>
+
+    <button class="fab" id="quickAddButton">
+      <span>＋</span> 记一笔
+    </button>
+
+    <dialog id="budgetDialog" class="sheet">
+      <form method="dialog" id="budgetForm">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">
+          <div>
+            <p class="eyebrow">TOTAL BUDGET</p>
+            <h3>设置装修总预算</h3>
+          </div>
+          <button class="close-button" type="button" data-close-dialog aria-label="关闭">×</button>
+        </div>
+        <label class="field-label" for="budgetInput">预算金额</label>
+        <div class="money-input">
+          <span>¥</span>
+          <input id="budgetInput" type="number" min="0" step="100" inputmode="decimal" placeholder="例如 300000" required />
+        </div>
+        <p class="field-help">之后可以随时修改，已有明细不会受到影响。</p>
+        <button class="primary-button" value="default" type="submit">保存预算</button>
+      </form>
+    </dialog>
+
+    <dialog id="itemDialog" class="sheet">
+      <form method="dialog" id="itemForm">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">
+          <div>
+            <p class="eyebrow">NEW EXPENSE</p>
+            <h3 id="itemDialogTitle">新增一笔花费</h3>
+          </div>
+          <button class="close-button" type="button" data-close-dialog aria-label="关闭">×</button>
+        </div>
+        <input id="editingItemId" type="hidden" />
+        <label class="field-label" for="itemCategory">所属分类</label>
+        <select id="itemCategory" required></select>
+        <label class="field-label" for="itemName">明细名称</label>
+        <input class="text-input" id="itemName" type="text" maxlength="30" placeholder="例如：客厅地砖" required />
+        <label class="field-label" for="itemAmount">实际花费</label>
+        <div class="money-input">
+          <span>¥</span>
+          <input id="itemAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" required />
+        </div>
+        <label class="field-label" for="itemNote">备注 <small>选填</small></label>
+        <input class="text-input" id="itemNote" type="text" maxlength="50" placeholder="品牌、型号或付款阶段" />
+        <div class="item-form-actions">
+          <button class="delete-item-button" id="deleteItemButton" type="button">删除明细</button>
+          <button class="primary-button" value="default" type="submit">保存明细</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="categoryDialog" class="sheet">
+      <form method="dialog" id="categoryForm">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">
+          <div>
+            <p class="eyebrow">NEW CATEGORY</p>
+            <h3>新建项目分类</h3>
+          </div>
+          <button class="close-button" type="button" data-close-dialog aria-label="关闭">×</button>
+        </div>
+        <label class="field-label" for="categoryName">分类名称</label>
+        <input class="text-input" id="categoryName" type="text" maxlength="12" placeholder="例如：智能家居" required />
+        <button class="primary-button" value="default" type="submit">添加分类</button>
+      </form>
+    </dialog>
+
+    <dialog id="confirmDialog" class="confirm-dialog">
+      <form method="dialog">
+        <div class="confirm-mark">!</div>
+        <h3 id="confirmTitle">确认操作</h3>
+        <p id="confirmMessage"></p>
+        <div class="confirm-actions">
+          <button class="secondary-button" value="cancel">取消</button>
+          <button class="danger-button" id="confirmAction" value="confirm">确认</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
